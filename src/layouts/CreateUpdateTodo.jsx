@@ -1,57 +1,67 @@
 import { useEffect, useRef } from "react";
 
-const CreateUpdateTodo = ({ todos, setTodo, indexEdit, setIndexEdit }) => {
-  const input = useRef();
-  const addTodo = () => {
-    let currentInput = input.current.value;
-    if (!currentInput) {
-      alert("Data tidak boleh kosong");
-      return;
-    }
-    setTodo([...todos, { title: currentInput, isDone: false }]);
-    input.current.value = "";
-  };
-
-  const editTodo = () => {
-    let currentInput = input.current.value;
-    if (!currentInput) {
-      alert("Data tidak boleh kosong");
-      return;
-    }
-    const newTodos = todos;
-    newTodos[indexEdit] = {
-      title: currentInput,
-      isDone: false,
-    };
-    setTodo(newTodos);
-    input.current.value = "";
-    setIndexEdit(null);
-  };
-
-  const handleTodo = () => {
-    if (indexEdit === null) {
-      addTodo();
-    } else {
-      editTodo();
-    }
-  };
+const CreateUpdateTodo = ({
+  todos,
+  setTodo,
+  indexEdit,
+  todoToEdit,
+  cancelEdit,
+}) => {
+  const inputRef = useRef();
 
   useEffect(() => {
-    const currentTodo = todos.find((todo, index) => index === indexEdit);
-    if(!currentTodo) {
-      input.current.value = '';
+    if (indexEdit !== null && todoToEdit) {
+      inputRef.current.value = todoToEdit.title;
+      inputRef.current.focus();
     } else {
-      input.current.value = currentTodo?.title;
+      inputRef.current.value = "";
     }
-  }, [indexEdit]);
+  }, [indexEdit, todoToEdit]);
+
+  const handleTodo = () => {
+    const currentInput = inputRef.current.value.trim();
+    if (!currentInput) {
+      alert("Input tidak boleh kosong!");
+      return;
+    }
+
+    if (indexEdit !== null) {
+      const updatedTodos = todos.map((todo, index) => {
+        if (index === indexEdit) {
+          return { ...todo, title: currentInput };
+        }
+        return todo;
+      });
+      setTodo(updatedTodos);
+    } else {
+      const newTodo = { title: currentInput, isDone: false };
+      setTodo([...todos, newTodo]);
+    }
+
+    cancelEdit();
+  };
 
   return (
-    <div className="mx-auto w-[300px] h-[100px] pt-[50px] bg-teal-600 text-center">
-      <div className="flex justify-center gap-[20px]">
-        <input ref={input} className="bg-white" type="text" />
-        <button onClick={handleTodo} className="bg-blue-700">
+    <div className="mb-6">
+      <div className="flex gap-2">
+        <input
+          ref={inputRef}
+          className="flex-grow p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-shadow"
+          type="text"
+          placeholder="Tambah atau edit tugas..."
+        />
+        <button
+          onClick={handleTodo}
+          className="px-6 py-3 font-semibold text-white bg-teal-600 rounded-lg hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 transition-colors">
           {indexEdit !== null ? "Edit" : "Tambah"}
         </button>
+        {indexEdit !== null && (
+          <button
+            onClick={cancelEdit}
+            className="px-4 py-3 font-semibold text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors">
+            Batal
+          </button>
+        )}
       </div>
     </div>
   );
